@@ -1,0 +1,8 @@
+.DS_Store
+
+.vscode
+.nx
+
+coverage
+lib
+node_modules
