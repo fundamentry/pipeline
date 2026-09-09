@@ -1,4 +1,4 @@
-import { Pipeline } from './Pipeline';
+import { Pipeline } from './Pipeline.js';
 
 export namespace OnionPipeline {
   export type Middleware<Input, Output> = (

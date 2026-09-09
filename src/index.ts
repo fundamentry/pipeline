@@ -1,2 +1,2 @@
-export { Pipeline } from './Pipeline';
-export { OnionPipeline } from './OnionPipeline';
+export { Pipeline } from './Pipeline.js';
+export { OnionPipeline } from './OnionPipeline.js';
