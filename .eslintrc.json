@@ -52,6 +52,24 @@
       "rules": {
         "@typescript-eslint/no-namespace": "off"
       }
+    },
+    {
+      "files": [
+        "src/**/*.test.ts",
+        "vitest.config.ts"
+      ],
+      "rules": {
+        "import/no-extraneous-dependencies": [
+          "error",
+          {
+            "devDependencies": [
+              "**/*.test.ts",
+              "vitest.config.ts"
+            ],
+            "optionalDependencies": false
+          }
+        ]
+      }
     }
   ]
 }

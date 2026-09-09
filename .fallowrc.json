@@ -9,6 +9,7 @@
     "require-suppression-reason": "error"
   },
   "health": {
+    "coverage": "coverage/coverage-final.json",
     "maxCrap": 5,
     "maxCyclomatic": 5,
     "maxCognitive": 5,
