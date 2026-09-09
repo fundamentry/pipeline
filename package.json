@@ -38,7 +38,7 @@
     "clean:coverage": "rimraf coverage",
     "clean:lib": "rimraf lib",
     "commit": "cz",
-    "compile": "tsc",
+    "compile": "tsc --project tsconfig.lib.json",
     "lint": "run-p lint:eslint",
     "lint:eslint": "eslint --ext ts,tsx,mts,cts,js,jsx,mjs,cjs,json .",
     "lint:eslint:fix": "eslint --ext ts,tsx,mts,cts,js,jsx,mjs,cjs,json . --fix",
