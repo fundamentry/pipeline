@@ -1,9 +1,10 @@
 .DS_Store
 
+.fallow
 .github
 .husky
-.vscode
 .nx
+.vscode
 
 coverage
 lib

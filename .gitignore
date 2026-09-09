@@ -1,7 +1,8 @@
 .DS_Store
 
-.vscode
+.fallow
 .nx
+.vscode
 
 coverage
 lib

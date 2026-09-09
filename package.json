@@ -51,6 +51,7 @@
     "lint:eslint:staged:fix": "eslint --ext ts,tsx,mts,cts,js,jsx,mjs,cjs,json --fix",
     "lint:fix": "run-p lint:eslint:fix",
     "prepare": "husky",
+    "qualify": "fallow audit",
     "typecheck": "tsc"
   },
   "devDependencies": {
@@ -73,6 +74,7 @@
     "eslint-plugin-import": "catalog:",
     "eslint-plugin-json-format": "catalog:",
     "eslint-plugin-prettier": "catalog:",
+    "fallow": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
     "npm-run-all": "catalog:",

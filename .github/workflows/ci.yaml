@@ -58,3 +58,19 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        with:
+          fundamentry-token: ${{ secrets.FUNDAMENTRY_BOT_TOKEN }}
+
+      - name: Qualify changes
+        run: pnpm qualify --format github-annotations
