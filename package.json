@@ -44,7 +44,8 @@
     "lint:eslint:fix": "eslint --ext ts,tsx,mts,cts,js,jsx,mjs,cjs,json . --fix",
     "lint:eslint:staged:fix": "eslint --ext ts,tsx,mts,cts,js,jsx,mjs,cjs,json --fix",
     "lint:fix": "run-p lint:eslint:fix",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typecheck": "tsc"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",

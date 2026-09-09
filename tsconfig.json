@@ -9,7 +9,8 @@
       "@project/*": [
         "./src/*"
       ]
-    }
+    },
+    "skipLibCheck": true
   },
   "include": [
     "src"
