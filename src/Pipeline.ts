@@ -1,11 +1,15 @@
 export namespace Pipeline {
-  export type Handler<Input, Output> = (input: Input) => Promise<Output>;
+  export type Handler<Input, Output> = (input: Input) => Output;
 }
 
 export abstract class Pipeline<Input, Output> {
+  #handler?: Pipeline.Handler<Input, Output>;
+
   protected abstract compose(): Pipeline.Handler<Input, Output>;
 
-  async run(input: Input): Promise<Output> {
-    return this.compose()(input);
+  run(input: Input): Output {
+    this.#handler ??= this.compose();
+
+    return this.#handler(input);
   }
 }

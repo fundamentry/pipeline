@@ -1,9 +1,9 @@
 import { Pipeline } from './Pipeline.js';
 
 export namespace OnionPipeline {
-  export type Middleware<Input, Output> = (
-    next: Pipeline.Handler<Input, Output>
-  ) => Pipeline.Handler<Input, Output>;
+  export interface Middleware<Input, Output> {
+    handle: (input: Input, next: Pipeline.Handler<Input, Output>) => Output;
+  }
 }
 
 export class OnionPipeline<Input, Output> extends Pipeline<Input, Output> {
@@ -17,13 +17,13 @@ export class OnionPipeline<Input, Output> extends Pipeline<Input, Output> {
   ) {
     super();
 
-    this.#middleware = middleware;
+    this.#middleware = [...middleware];
     this.#terminal = terminal;
   }
 
   protected compose(): Pipeline.Handler<Input, Output> {
     return this.#middleware.reduceRight(
-      (next, current) => current(next),
+      (next, current) => input => current.handle(input, next),
       this.#terminal
     );
   }

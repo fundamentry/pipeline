@@ -3,220 +3,145 @@ import { describe, it, expect, vi } from 'vitest';
 import { OnionPipeline } from './OnionPipeline.js';
 import { type Pipeline } from './Pipeline.js';
 
-const mutate = ({ description }: symbol, marker: string) =>
-  Symbol(`${String(description)} -> ${marker}`);
+const mutate = ({ description }: symbol, label: string) =>
+  Symbol(`${String(description)} -> ${label}`);
 
-type Hook = () => void;
+class Tracer implements OnionPipeline.Middleware<symbol, symbol> {
+  readonly #label: string;
 
-interface Hooks {
-  readonly before?: Hook;
-  readonly after?: Hook;
+  constructor(label: string) {
+    this.#label = label;
+  }
+
+  handle(input: symbol, next: Pipeline.Handler<symbol, symbol>): symbol {
+    return mutate(next(mutate(input, this.#label)), this.#label);
+  }
 }
 
-const around =
-  <Args extends unknown[], Output>(
-    handler: (...args: Args) => Promise<Output>,
-    { before, after }: Hooks = {}
-  ) =>
-  async (...args: Args) => {
-    before?.();
-
-    const output = await handler(...args);
-
-    after?.();
-
-    return output;
-  };
-
-const wrap =
-  (
-    middleware: OnionPipeline.Middleware<symbol, symbol>,
-    hooks: Hooks = {}
-  ): OnionPipeline.Middleware<symbol, symbol> =>
-  next =>
-    around(middleware(next), hooks);
+const asyncTracer = (
+  label: string
+): OnionPipeline.Middleware<symbol, Promise<symbol>> => ({
+  handle: async (input, next) =>
+    mutate(await next(mutate(input, label)), label),
+});
 
 describe('OnionPipeline', () => {
   describe('run', () => {
-    it('must use the terminal handler when there is no middleware', async () => {
+    it('must use the terminal handler when there is no middleware', () => {
       const input = Symbol('input');
 
       const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(value =>
-        Promise.resolve(mutate(value, 'output'))
+        mutate(value, 'output')
       );
 
-      const pipeline = new OnionPipeline<symbol, symbol>([], terminal);
+      const pipeline = new OnionPipeline([], terminal);
 
-      expect((await pipeline.run(input)).description).toBe('input -> output');
+      expect(pipeline.run(input).description).toBe('input -> output');
       expect(terminal).toHaveBeenCalledExactlyOnceWith(input);
     });
 
-    it('must reject when the terminal handler rejects and there is no middleware', async () => {
-      const input = Symbol('input');
-      const error = new Error('Oops!');
-
-      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(() =>
-        Promise.reject(error)
-      );
-
-      const pipeline = new OnionPipeline<symbol, symbol>([], terminal);
-
-      await expect(pipeline.run(input)).rejects.toBe(error);
-      expect(terminal).toHaveBeenCalledExactlyOnceWith(input);
-    });
-
-    it('must reject when a handler throws synchronously instead of returning a rejected promise', async () => {
-      const input = Symbol('input');
-      const error = new Error('Oops!');
-
-      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(() => {
-        throw error;
-      });
-
-      const pipeline = new OnionPipeline<symbol, symbol>([], terminal);
-
-      await expect(pipeline.run(input)).rejects.toBe(error);
-      expect(terminal).toHaveBeenCalledExactlyOnceWith(input);
-    });
-
-    it('must compose middleware into nested layers around the terminal handler', async () => {
-      const input = Symbol('input');
-
-      const trace = vi.fn<(step: string) => void>();
-
-      const middleware = (marker: string) =>
-        wrap(next => value => next(value), {
-          before: () => trace(`before:${marker}`),
-          after: () => trace(`after:${marker}`),
-        });
-
-      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(
-        around(value => Promise.resolve(value), {
-          before: () => trace('terminal'),
-        })
-      );
-
-      const pipeline = new OnionPipeline<symbol, symbol>(
-        [middleware('a'), middleware('b'), middleware('c')],
-        terminal
-      );
-
-      await expect(pipeline.run(input)).resolves.toBe(input);
-
-      expect(trace.mock.calls.flat()).toEqual([
-        'before:a',
-        'before:b',
-        'before:c',
-        'terminal',
-        'after:c',
-        'after:b',
-        'after:a',
-      ]);
-      expect(terminal).toHaveBeenCalledExactlyOnceWith(input);
-    });
-
-    it('must let middleware transform the input and output', async () => {
-      const input = Symbol('input');
-
-      const transformingMiddleware = vi.fn<
-        OnionPipeline.Middleware<symbol, symbol>
-      >(
-        next => async value =>
-          mutate(await next(mutate(value, 'before')), 'after')
-      );
-
+    it('must wrap the middleware around the terminal handler, the first outermost', () => {
       const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(value =>
-        Promise.resolve(mutate(value, 'output'))
+        mutate(value, 'output')
       );
 
-      const pipeline = new OnionPipeline<symbol, symbol>(
-        [transformingMiddleware],
+      const pipeline = new OnionPipeline(
+        [new Tracer('a'), new Tracer('b'), new Tracer('c')],
         terminal
       );
 
-      const { description: output } = await pipeline.run(input);
-
-      expect(output).toBe('input -> before -> output -> after');
-      expect(transformingMiddleware).toHaveBeenCalledExactlyOnceWith(terminal);
+      expect(pipeline.run(Symbol('input')).description).toBe(
+        'input -> a -> b -> c -> output -> c -> b -> a'
+      );
       expect(terminal).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ description: 'input -> before' })
+        expect.objectContaining({ description: 'input -> a -> b -> c' })
       );
     });
 
-    it('must let middleware short-circuit the pipeline without calling the next handler', async () => {
+    it('must let middleware short-circuit the pipeline without calling the next handler', () => {
       const input = Symbol('input');
       const output = Symbol('output');
 
-      const shortCircuitingMiddleware = vi.fn<
-        OnionPipeline.Middleware<symbol, symbol>
-      >(() => () => Promise.resolve(output));
-
-      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(value =>
-        Promise.resolve(value)
+      const handle = vi.fn<OnionPipeline.Middleware<symbol, symbol>['handle']>(
+        () => output
       );
 
-      const pipeline = new OnionPipeline<symbol, symbol>(
-        [shortCircuitingMiddleware],
-        terminal
-      );
+      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>();
 
-      await expect(pipeline.run(input)).resolves.toBe(output);
-      expect(shortCircuitingMiddleware).toHaveBeenCalledExactlyOnceWith(
-        terminal
-      );
+      const pipeline = new OnionPipeline([{ handle }], terminal);
+
+      expect(pipeline.run(input)).toBe(output);
+      expect(handle).toHaveBeenCalledExactlyOnceWith(input, terminal);
       expect(terminal).not.toHaveBeenCalled();
     });
 
-    it('must skip the after hook of a middleware when the terminal handler rejects', async () => {
-      const input = Symbol('input');
+    it('must propagate an error thrown by a handler through the middleware', () => {
       const error = new Error('Oops!');
 
-      const after = vi.fn();
+      const pipeline = new OnionPipeline([new Tracer('a')], () => {
+        throw error;
+      });
 
-      const passThroughMiddleware = vi.fn(
-        wrap(next => value => next(value), { after })
-      );
-
-      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(() =>
-        Promise.reject(error)
-      );
-
-      const pipeline = new OnionPipeline<symbol, symbol>(
-        [passThroughMiddleware],
-        terminal
-      );
-
-      await expect(pipeline.run(input)).rejects.toBe(error);
-      expect(passThroughMiddleware).toHaveBeenCalledExactlyOnceWith(terminal);
-      expect(terminal).toHaveBeenCalledExactlyOnceWith(input);
-      expect(after).not.toHaveBeenCalled();
+      expect(() => pipeline.run(Symbol('input'))).toThrow(error);
     });
 
-    it('must not share state between independent run invocations', async () => {
-      const first = Symbol('first');
-      const second = Symbol('second');
+    it('must keep the middleware given at construction', () => {
+      const input = Symbol('input');
 
-      const middleware = vi.fn<OnionPipeline.Middleware<symbol, symbol>>(
-        next => value => next(value)
-      );
+      const late = vi.fn<OnionPipeline.Middleware<symbol, symbol>['handle']>();
 
-      const terminal = vi.fn<Pipeline.Handler<symbol, symbol>>(value =>
-        Promise.resolve(value)
-      );
+      const middleware: OnionPipeline.Middleware<symbol, symbol>[] = [];
 
-      const pipeline = new OnionPipeline<symbol, symbol>(
-        [middleware],
-        terminal
-      );
+      const pipeline = new OnionPipeline(middleware, value => value);
 
-      await expect(pipeline.run(first)).resolves.toBe(first);
-      await expect(pipeline.run(second)).resolves.toBe(second);
+      middleware.push({ handle: late });
 
-      expect(middleware).toHaveBeenNthCalledWith(1, terminal);
-      expect(middleware).toHaveBeenNthCalledWith(2, terminal);
-      expect(terminal).toHaveBeenCalledTimes(2);
-      expect(terminal).toHaveBeenNthCalledWith(1, first);
-      expect(terminal).toHaveBeenNthCalledWith(2, second);
+      expect(pipeline.run(input)).toBe(input);
+      expect(late).not.toHaveBeenCalled();
+    });
+
+    describe('with handlers that return promises', () => {
+      it('must resolve to the output of the middleware and terminal handler', async () => {
+        const pipeline = new OnionPipeline(
+          [asyncTracer('a'), asyncTracer('b')],
+          value => Promise.resolve(mutate(value, 'output'))
+        );
+
+        const { description } = await pipeline.run(Symbol('input'));
+
+        expect(description).toBe('input -> a -> b -> output -> b -> a');
+      });
+
+      it('must reject when the terminal handler rejects', async () => {
+        const error = new Error('Oops!');
+
+        const pipeline = new OnionPipeline([asyncTracer('a')], () =>
+          Promise.reject(error)
+        );
+
+        await expect(pipeline.run(Symbol('input'))).rejects.toBe(error);
+      });
+
+      it('must not share state between concurrent runs', async () => {
+        const gate = Promise.withResolvers<undefined>();
+
+        const pipeline = new OnionPipeline([asyncTracer('a')], async value => {
+          if (value.description === 'first -> a') {
+            await gate.promise;
+          }
+
+          return mutate(value, 'output');
+        });
+
+        const first = pipeline.run(Symbol('first'));
+        const second = pipeline.run(Symbol('second'));
+
+        expect((await second).description).toBe('second -> a -> output -> a');
+
+        gate.resolve(undefined);
+
+        expect((await first).description).toBe('first -> a -> output -> a');
+      });
     });
   });
 });

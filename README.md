@@ -1,6 +1,6 @@
 # `@fundamentry/pipeline`
 
-A lightweight TypeScript library for composing asynchronous pipelines.
+A lightweight TypeScript library for composing pipelines.
 
 ## Prerequisites
 

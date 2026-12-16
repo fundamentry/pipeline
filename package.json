@@ -3,7 +3,7 @@
   "name": "@fundamentry/pipeline",
   "version": "1.0.2",
   "type": "module",
-  "description": "A lightweight TypeScript library for composing asynchronous pipelines.",
+  "description": "A lightweight TypeScript library for composing pipelines.",
   "repository": {
     "type": "git",
     "url": "git@github.com:fundamentry/pipeline.git"
