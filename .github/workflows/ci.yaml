@@ -43,7 +43,7 @@ jobs:
           fundamentry-token: ${{ secrets.FUNDAMENTRY_BOT_TOKEN }}
 
       - name: Audit dependencies
-        run: pnpm audit -prod --audit-level=moderate
+        run: pnpm audit --prod --audit-level=moderate
 
   build:
     name: Build

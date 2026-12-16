@@ -33,3 +33,6 @@ catalog:
 allowBuilds:
   'nx': false
   'unrs-resolver': false
+
+minimumReleaseAgeExclude:
+  - '@fundamentry/*'
