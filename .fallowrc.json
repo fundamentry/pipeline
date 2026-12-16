@@ -1,5 +1,10 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
+  "resolve": {
+    "conditions": [
+      "@fundamentry/source"
+    ]
+  },
   "entry": [
     "src/index.ts"
   ],
