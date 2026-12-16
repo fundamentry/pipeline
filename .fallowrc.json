@@ -3,6 +3,9 @@
   "entry": [
     "src/index.ts"
   ],
+  "typeAware": {
+    "enabled": true
+  },
   "rules": {
     "unused-dependencies": "warn",
     "private-type-leaks": "error",

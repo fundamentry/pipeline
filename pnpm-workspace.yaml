@@ -20,6 +20,7 @@ catalog:
   'eslint-plugin-prettier': 5.5.7
   'eslint': 8.57.1
   'fallow': 3.58.0
+  'fallow-type-aware': 3.58.0
   'husky': 9.1.7
   'lint-staged': 17.7.0
   'npm-run-all': 4.1.5

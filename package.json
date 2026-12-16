@@ -83,6 +83,7 @@
     "eslint-plugin-json-format": "catalog:",
     "eslint-plugin-prettier": "catalog:",
     "fallow": "catalog:",
+    "fallow-type-aware": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
     "npm-run-all": "catalog:",
