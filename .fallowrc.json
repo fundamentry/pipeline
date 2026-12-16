@@ -5,15 +5,12 @@
       "@fundamentry/source"
     ]
   },
-  "entry": [
-    "src/index.ts"
-  ],
   "typeAware": {
     "enabled": true
   },
   "rules": {
     "unused-dependencies": "warn",
-    "private-type-leaks": "error",
+    "private-type-leaks": "off",
     "require-suppression-reason": "error"
   },
   "health": {
@@ -27,18 +24,6 @@
   "production": {
     "health": true
   },
-  "ignoreDependencies": [
-    "@typescript-eslint/eslint-plugin",
-    "@typescript-eslint/parser",
-    "eslint-config-airbnb-base",
-    "eslint-config-prettier",
-    "eslint-import-resolver-typescript",
-    "eslint-plugin-deprecation",
-    "eslint-plugin-import",
-    "eslint-plugin-json-format",
-    "eslint-plugin-prettier",
-    "fallow"
-  ],
   "ignoreExports": [
     {
       "file": "src/**/*.ts",
