@@ -50,7 +50,11 @@
         "src/**/*"
       ],
       "rules": {
-        "@typescript-eslint/no-namespace": "off"
+        "@typescript-eslint/no-namespace": "off",
+        "@typescript-eslint/method-signature-style": [
+          "error",
+          "property"
+        ]
       }
     },
     {
