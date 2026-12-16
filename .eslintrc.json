@@ -50,11 +50,20 @@
         "src/**/*"
       ],
       "rules": {
+        "import/extensions": "off",
+        "import/no-unresolved": "off",
         "@typescript-eslint/no-namespace": "off",
         "@typescript-eslint/method-signature-style": [
           "error",
           "property"
-        ]
+        ],
+        "@typescript-eslint/no-invalid-void-type": [
+          "error",
+          {
+            "allowAsThisParameter": true
+          }
+        ],
+        "class-methods-use-this": "off"
       }
     },
     {
@@ -66,13 +75,11 @@
         "import/no-extraneous-dependencies": [
           "error",
           {
-            "devDependencies": [
-              "**/*.test.ts",
-              "vitest.config.ts"
-            ],
+            "devDependencies": true,
             "optionalDependencies": false
           }
-        ]
+        ],
+        "max-classes-per-file": "off"
       }
     }
   ]
