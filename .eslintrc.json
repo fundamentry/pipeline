@@ -63,6 +63,12 @@
             "allowAsThisParameter": true
           }
         ],
+        "@typescript-eslint/no-extraneous-class": [
+          "error",
+          {
+            "allowStaticOnly": true
+          }
+        ],
         "class-methods-use-this": "off"
       }
     },
